@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Climate Model 4 Instructions</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #151924;
+      --panel-2: #1a2030;
+      --text: #e7e9ee;
+      --muted: #a9b0c2;
+      --accent: #7aa2f7;
+      --accent-2: #2ac3de;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #ef4444;
+      --border: #273044;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+
+    html, body {
+      background: radial-gradient(1200px 800px at 70% -20%, rgba(122,162,247,.15), transparent 60%),
+                  radial-gradient(1000px 600px at -10% 20%, rgba(42,195,222,.12), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 40px auto 80px;
+      padding: 0 20px;
+    }
+
+    header {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+      margin: 0;
+      letter-spacing: .3px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: .98rem;
+      margin-top: -6px;
+    }
+
+    .toolbar {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    button, .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0d1320;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: .2px;
+      transition: transform .04s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    button:hover { background: #0f1628; }
+    button:active { transform: translateY(1px); }
+    .btn-accent { border-color: rgba(122,162,247,.55); box-shadow: 0 0 0 2px rgba(122,162,247,.12) inset; }
+    .btn-ghost { background: transparent; }
+    .btn-good  { border-color: rgba(74,222,128,.45); }
+    .btn-warn  { border-color: rgba(251,191,36,.45); }
+
+    .steps {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step {
+      background: linear-gradient(180deg, rgba(26,32,48,.9), rgba(20,24,36,.9));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: clip;
+      transition: transform .2s ease, opacity .2s ease, height .2s ease;
+    }
+
+    .step.hidden-by-user { display: none; }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      background: linear-gradient(180deg, rgba(122,162,247,.08), transparent 80%);
+    }
+
+    .badge {
+      font-weight: 700;
+      color: var(--accent-2);
+      background: rgba(42,195,222,.12);
+      border: 1px solid rgba(42,195,222,.35);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: .8rem;
+    }
+
+    .step-title { flex: 1; font-size: 1.05rem; }
+
+    .actions { display: flex; gap: 8px; }
+
+    .step-body { padding: 16px 20px 20px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 780px) {
+      .grid { grid-template-columns: 1.1fr .9fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #0f1422;
+      padding: 14px 16px;
+    }
+
+    .panel h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent); }
+    .panel p { margin: 0; color: var(--muted); }
+
+    .list { margin: 0; padding-left: 18px; }
+    .list li { margin: 6px 0; }
+    .note, .hint {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(39,48,68,.35);
+      color: var(--muted);
+    }
+    .note strong, .hint strong { color: var(--text); }
+
+    .note.warn { border-color: rgba(251,191,36,.35); background: rgba(251,191,36,.07); }
+    .note.good { border-color: rgba(74,222,128,.35); background: rgba(74,222,128,.07); }
+
+    .icon { font-size: 18px; line-height: 1; }
+
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+
+    .footer { color: var(--muted); font-size: .9rem; margin-top: 22px; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: .88em; background: #0c1322; border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Climate Model 4 Instructions</h1>
+      <p class="subtitle">Here’s a step-by-step guide for developing the next version of your Insight Maker climate box model (v4), building on v2. This version adds two Proxy variables that will allow you to test how different paleoclimate proxies produce differing climate records. Use the controls to track progress, collapse sections, and quickly reveal previously hidden (completed) steps.</p>
+      <div class="toolbar" role="group" aria-label="Global controls">
+        <button id="revealHidden" class="btn-good" title="Show all steps you've hidden as completed">Reveal Hidden Steps</button>
+        <button id="expandAll" class="btn-accent" title="Expand every step">Expand All</button>
+        <button id="collapseAll" class="btn-ghost" title="Collapse every step">Collapse All</button>
+      </div>
+    </header>
+
+    <main class="steps" id="steps">
+
+      <!-- STEP 1 -->
+      <section class="step" data-step="1">
+        <div class="step-header">
+          <span class="badge">Step 1</span>
+          <div class="step-title">Add a new variable <span class="kbd">"Proxy 1"</span> to the right of <span class="kbd">[Carbon Pulse to Surface Ocean]</span></div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Sub‑steps</h4>
+              <ul class="list">
+                <li>Create a new <em>Variable</em> node and name it <span class="kbd">Proxy 1</span>.</li>
+                <li>Place it to the right of <span class="kbd">[Carbon Pulse to Surface Ocean]</span> for a clean left‑to‑right flow.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>Hints</h4>
+              <div class="hint"><span class="icon">💡</span>
+                <p>Use consistent spacing so later links are easy to read. A small grid or alignment guides help.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" data-step="2">
+        <div class="step-header">
+          <span class="badge">Step 2</span>
+          <div class="step-title">Add <span class="kbd">"Proxy 1 Time Averaging"</span> above and to the right of <span class="kbd">[Proxy 1]</span></div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Configure</h4>
+              <ul class="list">
+                <li>Set <strong>Initial Value</strong> to <strong>10,000</strong>.</li>
+                <li>Turn <strong>Show Value Slider</strong> <em>on</em>.</li>
+                <li>Set slider limits to <span class="kbd">[2:1,000:100,000]</span>.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>Notes</h4>
+              <div class="note warn"><span class="icon">⚠️</span>
+                <p><strong>Lower limit must be 2</strong> so the <span class="kbd">Smooth</span> function (used in Step 7) works properly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" data-step="3">
+        <div class="step-header">
+          <span class="badge">Step 3</span>
+          <div class="step-title">Add <span class="kbd">"Proxy 1 Latitude"</span> directly below <span class="kbd">[Proxy 1 Time Averaging]</span></div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Configure</h4>
+              <ul class="list">
+                <li>Set <strong>Initial Value</strong> to <strong>35</strong>.</li>
+                <li>Turn <strong>Show Value Slider</strong> <em>on</em>.</li>
+                <li>Set slider limits to <span class="kbd">[0:1:90]</span>.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>Hint</h4>
+              <div class="hint"><span class="icon">🧭</span>
+                <p>Use whole‑degree increments for simple classroom exploration; finer steps can be added later.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step" data-step="4">
+        <div class="step-header">
+          <span class="badge">Step 4</span>
+          <div class="step-title">Add <span class="kbd">"Proxy 1 Uncertainty"</span> directly below <span class="kbd">[Proxy 1 Latitude]</span></div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Configure</h4>
+              <ul class="list">
+                <li>Set <strong>Initial Value</strong> to <strong>2</strong>.</li>
+                <li>Turn <strong>Show Value Slider</strong> <em>on</em>.</li>
+                <li>Set slider limits to <span class="kbd">[0:0.5:10]</span>.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>Notes</h4>
+              <div class="note"><span class="icon">📝</span>
+                <p>This represents the <strong>±1σ uncertainty</strong> associated with your chosen proxy.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step" data-step="5">
+        <div class="step-header">
+          <span class="badge">Step 5</span>
+          <div class="step-title">Add a link from <span class="kbd">[Surface Temperature C]</span> to <span class="kbd">[Proxy 1]</span></div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Hint</h4>
+              <div class="hint"><span class="icon">🔗</span>
+                <p>Drag from the small arrow on the source variable to the target to create a dependency link.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <h4>Why</h4>
+              <p class="muted">This feeds the model’s temperature signal into the proxy calculation.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="step" data-step="6">
+        <div class="step-header">
+          <span class="badge">Step 6</span>
+          <div class="step-title">Add links from <span class="kbd">[Proxy 1 Time Averaging]</span>, <span class="kbd">[Proxy 1 Latitude]</span>, <span class="kbd">[Proxy 1 Uncertainty]</span> to <span class="kbd">[Proxy 1]</span></div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Tip</h4>
+              <div class="hint"><span class="icon">🎯</span>
+                <p>Lay out inputs around <span class="kbd">Proxy 1</span> to keep arrows short and easy to trace.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <h4>Check</h4>
+              <div class="note good"><span class="icon">✅</span>
+                <p>Hover each link to confirm the dependency highlights correctly before proceeding.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 7 -->
+      <section class="step" data-step="7">
+        <div class="step-header">
+          <span class="badge">Step 7</span>
+          <div class="step-title">Set <span class="kbd">[Proxy 1]</span> to the equation below</div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Equation</h4>
+              <pre class="panel" style="overflow:auto; white-space:pre-wrap; background:#0b1120">Smooth(12.04 - 0.204*[Proxy 1 Latitude] - 0.004*[Proxy 1 Latitude]^2 + [Surface Temperature C], [Proxy 1 Time Averaging])
++ RandNormal(0, ([Proxy 1 Uncertainty]*2)/[Proxy 1 Time Averaging]^0.5)</pre>
+            </div>
+            <div class="panel">
+              <h4>Notes</h4>
+              <div class="note"><span class="icon">📈</span>
+                <p><strong>Smooth</strong> averages the latitude‑adjusted temperature signal over your chosen time‑averaging window.</p>
+              </div>
+              <div class="note"><span class="icon">🎲</span>
+                <p><strong>RandNormal</strong> draws a random value within the <em>95% confidence interval</em> implied by your uncertainty and window size.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 8 -->
+      <section class="step" data-step="8">
+        <div class="step-header">
+          <span class="badge">Step 8</span>
+          <div class="step-title">Create <span class="kbd">"Proxy 2"</span> by repeating Steps 1–8 for a second proxy</div>
+          <div class="actions">
+            <button class="toggle">Collapse</button>
+            <button class="hide">Mark Done & Hide</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="grid">
+            <div class="panel">
+              <h4>Guidance</h4>
+              <ul class="list">
+                <li>Duplicate the Proxy 1 structure (variable + three inputs + links).</li>
+                <li>Rename to <span class="kbd">Proxy 2</span> and its inputs accordingly.</li>
+                <li>Consider different latitude, time‑averaging, and uncertainty to compare behaviors.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>Tip</h4>
+              <div class="hint"><span class="icon">🧪</span>
+                <p>Set contrasting parameters (e.g., low‑lat vs high‑lat, short vs long averaging) to highlight proxy differences in class demos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <p class="footer">Keyboard helpers: <span class="kbd">E</span> to expand all, <span class="kbd">C</span> to collapse all, <span class="kbd">R</span> to reveal hidden steps.</p>
+  </div>
+
+  <script>
+    const stepsEl = document.getElementById('steps');
+    const revealBtn = document.getElementById('revealHidden');
+    const expandBtn = document.getElementById('expandAll');
+    const collapseBtn = document.getElementById('collapseAll');
+
+    // Toggle / Hide per-step
+    stepsEl.querySelectorAll('.step').forEach(step => {
+      const body = step.querySelector('.step-body');
+      const toggle = step.querySelector('.toggle');
+      const hide = step.querySelector('.hide');
+
+      toggle.addEventListener('click', () => {
+        const collapsed = body.style.display === 'none';
+        body.style.display = collapsed ? '' : 'none';
+        toggle.textContent = collapsed ? 'Collapse' : 'Expand';
+      });
+
+      hide.addEventListener('click', () => {
+        step.classList.add('hidden-by-user');
+      });
+    });
+
+    // Global controls
+    revealBtn.addEventListener('click', () => {
+      stepsEl.querySelectorAll('.step.hidden-by-user').forEach(s => s.classList.remove('hidden-by-user'));
+    });
+
+    expandBtn.addEventListener('click', () => {
+      stepsEl.querySelectorAll('.step .step-body').forEach(b => b.style.display = '');
+      stepsEl.querySelectorAll('.step .toggle').forEach(t => t.textContent = 'Collapse');
+    });
+
+    collapseBtn.addEventListener('click', () => {
+      stepsEl.querySelectorAll('.step .step-body').forEach(b => b.style.display = 'none');
+      stepsEl.querySelectorAll('.step .toggle').forEach(t => t.textContent = 'Expand');
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key.toLowerCase() === 'e') expandBtn.click();
+      if (e.key.toLowerCase() === 'c') collapseBtn.click();
+      if (e.key.toLowerCase() === 'r') revealBtn.click();
+    });
+  </script>
+</body>
+</html>
